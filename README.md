@@ -7,8 +7,17 @@ Data stáhne Claude přes **Rohlík MCP**, spočítá statistiky a vyrobí pří
 
 > Neoficiální fan projekt, není spojený s Rohlik.cz.
 
-**12 slidů:** počet nákupů · kolik jsi utratil(a) · produkt roku · top 5 · malá matika (kolik metrů rohlíků) ·
-kategorie · nejsilnější měsíc · den a hodina doručení · série týdnů · nákupní typ (persona) · shrnutí ke sdílení.
+**13 slidů:** počet nákupů · kolik jsi utratil(a) · produkt roku · top 5 · malá matika (kolik metrů rohlíků) ·
+kategorie · nejsilnější měsíc · den a hodina doručení · série týdnů · **největší pičovina roku** 🤡 ·
+**nákupní typ + mix** · shrnutí ke sdílení.
+
+### Nákupní typy
+Gym bro 💪 · Avokádový mileniál 🥑 · Rodič v survival módu 👶 · Majordomus mazlíčka 🐾 · Pivní sommelier 🍺 ·
+Vinný connoisseur 🍷 · Kofeinový závislák ☕ · Mlsná duše 🍫 · Rohlíkový tradicionalista 🥖 · Zelinářský guru 🥦 ·
+Mražený pohodář 🍕 · Domácí šéfkuchař 👨‍🍳 · Zásobovací mistr 📦 · Strážce lednice 🧀
+
+Každý typ má sadu „signálních“ produktů a typický podíl v běžném košíku. Vyhraje ten, ve kterém tvůj košík nejvíc
+přestřeluje průměr; top 3 tvoří tvůj mix. Pičovinu roku vybírá Claude z tvého seznamu produktů (s vtipným komentářem).
 
 ## Jak na to (Claude Code / Claude Desktop)
 
@@ -35,8 +44,9 @@ přes `claude mcp add`.
 ```bash
 npm install          # jen kvůli Playwrightu pro export PNG
 npm run mock         # vygeneruje vymyšlený rok nákupů
+# jiný typ nakupujícího: node scripts/generate-mock.mjs 2026 42 gym|parent|millennial|pet|beer && npm run prepare-data
 open wrapped/index.html
-npm run export       # → out/story-01.png … story-12.png
+npm run export       # → out/story-01.png … story-13.png
 ```
 
 ## Ovládání

@@ -1,5 +1,6 @@
 // Generates realistic mock Rohlík order history for one year.
-// Usage: node scripts/generate-mock.mjs [year] [seed]
+// Usage: node scripts/generate-mock.mjs [year] [seed] [profile]
+//   profile: default | gym | parent | millennial | pet | beer
 import { writeFileSync } from 'node:fs';
 
 const YEAR = Number(process.argv[2] || 2026);
@@ -54,6 +55,50 @@ const CATALOG = [
   ['Toaletní papír 8 rolí', 'Drogerie', 119.9, 0.12, [1, 1]],
   ['Prací gel', 'Drogerie', 229.9, 0.06, [1, 1]],
   ['Banánové chipsy', 'Sladkosti a snacky', 39.9, 0.08, [1, 1]],
+  ['Párky jemné', 'Maso a ryby', 59.9, 0.15, [1, 2]],
+  ['Kofola 2 l', 'Nápoje', 39.9, 0.1, [1, 2]],
+  ['Tatranka lískooříšková', 'Sladkosti a snacky', 14.9, 0.1, [2, 5]],
+  ['Víno Ryzlink rýnský', 'Nápoje', 189.0, 0.05, [1, 2]],
+  ['Skyr natur', 'Mléčné a chlazené', 29.9, 0.05, [2, 6]],
+  ['Hummus klasik', 'Mléčné a chlazené', 49.9, 0.04, [1, 2]],
+  ['Ovesný nápoj Barista', 'Nápoje', 59.9, 0.03, [1, 3]],
+  // only bought by some profiles
+  ['Protein whey čokoláda 1 kg', 'Trvanlivé', 699.0, 0, [1, 1]],
+  ['Tvaroh cottage', 'Mléčné a chlazené', 34.9, 0, [2, 4]],
+  ['Pleny vel. 4', 'Drogerie', 399.0, 0, [1, 2]],
+  ['Dětská výživa kapsička', 'Dětské', 24.9, 0, [3, 8]],
+  ['Vlhčené ubrousky', 'Drogerie', 59.9, 0, [1, 2]],
+  ['Granule pro psy 3 kg', 'Mazlíčci', 349.0, 0, [1, 1]],
+  ['Kapsička pro kočky', 'Mazlíčci', 19.9, 0, [4, 12]],
+  ['Matcha latte', 'Nápoje', 59.9, 0, [1, 2]],
+  ['Tofu natural', 'Mléčné a chlazené', 39.9, 0, [1, 2]],
+  ['Kváskový chléb', 'Pekárna', 89.9, 0, [1, 1]],
+  ['Pivo IPA 0,5 l', 'Nápoje', 49.9, 0, [4, 8]],
+];
+
+const PROFILES = {
+  default: [],
+  gym: [[/protein|skyr|tvaroh|kuřecí|vejce|rýž|vločky/i, 3], [/pivo|chips|čokol|medvíd|tatrank|zmrzl|pizza/i, 0.3]],
+  parent: [[/plen|dětsk|vlhčen|banán|jogurt|tvaroh/i, 3], [/pivo|víno/i, 0.3]],
+  millennial: [[/avok|kombuch|hummus|matcha|ovesný|tofu|kváskov|losos/i, 3], [/párk|šunk|rohlík|kofol/i, 0.3]],
+  pet: [[/granul|kočk/i, 4]],
+  beer: [[/pivo|chips|párk/i, 3]],
+};
+const profile = PROFILES[process.argv[4] || 'default'] || [];
+const chanceOf = (name, chance) => {
+  let c = chance;
+  for (const [re, m] of profile) if (re.test(name)) c = (c || 0.12) * m;
+  return Math.min(c, 0.95);
+};
+
+// Silly one-off buys: a few end up in random orders (for the "pičovina roku" slide)
+const WEIRD = [
+  ['Nafukovací plameňák XXL', 'Párty a sezóna', 349.0],
+  ['Sušení cvrčci s chilli', 'Trvanlivé', 129.9],
+  ['Svíčka s vůní čerstvého rohlíku', 'Domácnost', 199.0],
+  ['Kostým dinosaura pro psa', 'Mazlíčci', 459.0],
+  ['Čokoládový Mikuláš XXL 1 kg', 'Sladkosti a snacky', 399.0],
+  ['Ponožky s motivem avokáda', 'Textil', 149.0],
 ];
 
 const SEASON = [1.2, 1.0, 1.0, 0.9, 0.8, 0.7, 0.6, 0.7, 1.0, 1.1, 1.3, 1.6]; // order likelihood per month
@@ -66,17 +111,25 @@ for (let d = new Date(Date.UTC(YEAR, 0, 1)); d.getUTCFullYear() === YEAR; d.setU
   const p = 0.19 * SEASON[d.getUTCMonth()] * DAY_WEIGHT[d.getUTCDay()];
   if (rand() > p) continue;
   const items = [];
-  for (const [name, category, price, chance, [a, b]] of CATALOG) {
+  for (const [name, category, price, base, [a, b]] of CATALOG) {
+    const chance = chanceOf(name, base);
     const boost = d.getUTCMonth() === 11 && category === 'Sladkosti a snacky' ? 2 : 1;
     if (rand() < chance * boost) {
       items.push({ productId: CATALOG.findIndex(c => c[0] === name) + 1000, name, category, quantity: int(a, b), unitPrice: price });
     }
   }
   if (!items.length) continue;
+  if (rand() < 0.04) { const [name, category, price] = pick(WEIRD); items.push({ productId: 9000 + WEIRD.findIndex(w => w[0] === name), name, category, quantity: 1, unitPrice: price }); }
   const hour = pick(SLOTS);
   const deliveredAt = new Date(Date.UTC(YEAR, d.getUTCMonth(), d.getUTCDate(), hour - 1, pick([0, 30])));
   const total = Math.round(items.reduce((s, i) => s + i.quantity * i.unitPrice, 0) * 100) / 100;
   orders.push({ id: String(id += int(1000, 90000)), deliveredAt: deliveredAt.toISOString(), total, currency: 'CZK', items });
+}
+
+// make sure there's always at least one silly buy
+for (const [name, category, price] of [pick(WEIRD), pick(WEIRD)]) {
+  const o = pick(orders);
+  if (!o.items.some(i => i.name === name)) { o.items.push({ productId: 9000 + WEIRD.findIndex(w => w[0] === name), name, category, quantity: 1, unitPrice: price }); o.total = Math.round((o.total + price) * 100) / 100; }
 }
 
 const out = { source: 'mock', generatedAt: new Date().toISOString(), user: { nameVocative: 'Rohlíkáři' }, year: YEAR, orders };

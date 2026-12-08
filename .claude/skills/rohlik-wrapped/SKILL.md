@@ -19,7 +19,16 @@ All UI text is Czech. Talk to the user in the language they use.
    - `category`: the top-level category (e.g. "Ovoce a zelenina", "Pekárna", "Mléčné a chlazené"). If the order API
      doesn't return categories, look them up with the product tools for the ~60 most-bought products and use "Ostatní" for the rest.
    - Ask the user (one question) how they want to be greeted (vocative, "Honzo") and for m/f verb endings, or skip it.
-4. Never print the full order list into the chat. Keep the user's data local: `data/orders.json` is git-ignored.
+4. **Your picks (the fun part):** build the list of distinct products bought (name, category, how many times, unit price)
+   and choose:
+   - **`highlights.weirdest`**, "Největší pičovina roku": the single most absurd, useless or out-of-place buy of the year
+     (an inflatable flamingo, a costume for the dog, a 1 kg chocolate Santa in March, a 400 Kč "artisan" ketchup…).
+     Prefer one-off buys that clearly don't belong in a grocery run. Add a short, affectionate roast line in Czech
+     (max ~70 characters, informal, no insults about the person's body, health or money worries).
+   - **`highlights.persona`**: only if the built-in result (run `node scripts/prepare.mjs` first and check `persona` in
+     `data/stats.json`) clearly misses who they are. Otherwise leave it out; the archetype mix stays either way.
+   Write both into `data/orders.json` and re-run `prepare`.
+5. Never print the full order list into the chat. Keep the user's data local: `data/orders.json` is git-ignored.
 
 ## 2. Build the story
 
@@ -27,7 +36,7 @@ With a shell (Claude Code / Desktop with terminal):
 ```bash
 node scripts/prepare.mjs            # → wrapped/data.js + data/stats.json, prints a summary
 npm run bundle                      # → dist/rohlik-wrapped.html (one file, easy to share/AirDrop)
-npm install && npm run export       # → out/story-01..12.png (1080×1920, IG story size)
+npm install && npm run export       # → out/story-01..13.png (1080×1920, IG story size)
 npm run export:video                # optional: animated .webm per slide
 ```
 Then open `wrapped/index.html` (or `dist/rohlik-wrapped.html`) in the browser. Tap right/left = next/previous,
@@ -38,10 +47,12 @@ Without a shell (claude.ai): take `dist/template.html`, replace `/*__ORDERS_JSON
 
 ## 3. Finish
 
-Tell the user the 3 most fun numbers from `data/stats.json` (product of the year, number of orders, persona),
+Tell the user the highlights from `data/stats.json` (product of the year, number of orders, persona + mix, pičovina),
 and where the PNGs are. Don't invent numbers; everything comes from `computeWrapped` in `wrapped/stats.js`.
 
 ## Adjusting
 - Slides live in `wrapped/index.html` (one `add(...)` block per slide); stats in `wrapped/stats.js`.
-- Personas and fun facts: `PERSONAS` and `funFacts` in `wrapped/stats.js`.
+- Personas (14 archetypes, each `re` + `base` = typical share of spend), pičovina heuristics (`WEIRD_RE`, `NONFOOD_RE`)
+  and fun facts live in `wrapped/stats.js`.
+- Test personas with mock profiles: `node scripts/generate-mock.mjs 2026 42 gym|parent|millennial|pet|beer && node scripts/prepare.mjs`.
 - After changes: `node scripts/export.mjs` and look at the PNGs.
