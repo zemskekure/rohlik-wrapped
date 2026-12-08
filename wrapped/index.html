@@ -151,9 +151,9 @@ body { font-family: 'Bricolage Grotesque', system-ui, sans-serif; -webkit-font-s
     ${deco('emoji float b', 'font-size:200px;left:90px;top:330px;transform:rotate(-20deg)', '🥖')}
     <div class="k a" style="--d:.1">${S.name ? 'Ahoj ' + esc(S.name) + ' 👋' : 'Ahoj 👋'}</div>
     <div class="sp"></div>
-    <div class="h a" style="--d:.35;font-size:170px">Tvůj rok<br>v košíku</div>
+    <div class="h a" style="--d:.35;font-size:170px">Tvůj rok<br>na Rohlíku</div>
     <div class="mega a zoom" style="--d:.7;font-size:380px;-webkit-text-stroke:6px var(--lime);color:transparent">${S.year}</div>
-    <div class="p a" style="--d:1.1;color:var(--cream);margin-top:40px">Ťukni a podívej se, co všechno jsi letos naložil${gender === 'f' ? 'a' : gender === 'm' ? '' : '(a)'} do košíku.</div>
+    <div class="p a" style="--d:1.1;color:var(--cream);margin-top:40px">Ťukni a podívej se, co všechno jsi letos naložil${gender === 'f' ? 'a' : gender === 'm' ? '' : '(a)'} do tašek.</div>
   `, 5);
 
   // 2. Orders
@@ -174,7 +174,7 @@ body { font-family: 'Bricolage Grotesque', system-ui, sans-serif; -webkit-font-s
     ${deco('burst spin', 'width:460px;height:460px;background:var(--cream);left:-140px;top:280px;opacity:.9')}
     ${deco('emoji float', 'font-size:170px;right:90px;top:300px', '💸')}
     <div class="sp" style="flex:.6"></div>
-    <div class="k a" style="--d:.1">Do košíku jsi celkem poslal${gender === 'f' ? 'a' : gender === 'm' ? '' : '(a)'}</div>
+    <div class="k a" style="--d:.1">Za nákupy jsi celkem poslal${gender === 'f' ? 'a' : gender === 'm' ? '' : '(a)'}</div>
     <div class="mega a pop" style="--d:.4;font-size:${T.spent >= 100000 ? 190 : 220}px;margin:30px 0 10px">${count(T.spent)}</div>
     <div class="h a" style="--d:.6">korun</div>
     <div class="sp"></div>
@@ -278,7 +278,7 @@ body { font-family: 'Bricolage Grotesque', system-ui, sans-serif; -webkit-font-s
     <div class="sp"></div>
     <div class="card a" style="--d:1;background:var(--ink);color:#fff">
       <div class="stat"><div class="v" style="color:var(--yellow)">${count(T.distinctProducts)} různých produktů</div>
-      <div class="l" style="font-size:36px;opacity:.85;margin-top:16px">a${' '}dohromady <b>${fmt(T.items)}&nbsp;kousků</b> v${' '}košíku.</div></div>
+      <div class="l" style="font-size:36px;opacity:.85;margin-top:16px">a${' '}dohromady <b>${fmt(T.items)}&nbsp;kousků</b> v${' '}taškách.</div></div>
     </div>
   `);
 
@@ -304,7 +304,7 @@ body { font-family: 'Bricolage Grotesque', system-ui, sans-serif; -webkit-font-s
   const P = S.persona; const mixColors = ['var(--lime)', 'var(--pink)', 'var(--yellow)'];
   add('var(--forest)', '#fff', `
     ${deco('burst spin', 'width:760px;height:760px;background:var(--lime);left:160px;top:330px;opacity:.95')}
-    <div class="k a" style="--d:.1;color:var(--lime)">Podle košíku jsi…</div>
+    <div class="k a" style="--d:.1;color:var(--lime)">Podle nákupů jsi…</div>
     <div class="emoji a pop" style="--d:.6;font-size:330px;text-align:center;margin-top:150px">${P.emoji}</div>
     <div class="sp"></div>
     <div class="h a zoom" style="--d:1.1;color:var(--lime);font-size:${P.title.length > 18 ? 104 : 136}px">${esc(P.title)}</div>

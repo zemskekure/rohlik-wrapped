@@ -5,3 +5,4 @@ data/orders.json
 data/stats.json
 wrapped/data.js
 dist/rohlik-wrapped.html
+data/raw/

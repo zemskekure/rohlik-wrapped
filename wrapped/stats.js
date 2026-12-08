@@ -30,7 +30,7 @@
   // spends on them (base). The biggest over-index wins; the top 3 make the "mix".
   const PERSONAS = [
     { id: 'gym', title: 'Gym bro', emoji: '💪', base: .05, re: /protein|skyr|kuřecí prs|tvaroh|cottage|vejce|rýž|ovesné vločky|tuňák|izolát/i, text: 'Bílkoviny počítáš líp než kalorie. Kuře, rýže, skyr, opakovat.' },
-    { id: 'millennial', title: 'Avokádový mileniál', emoji: '🥑', base: .03, re: /avok|kombuch|hummus|matcha|ovesný nápoj|mandlový|tofu|tempeh|quinoa|chia|kimchi|sourdough|kváskov/i, text: 'Tvůj košík vypadá jako brunch v Karlíně. Oat flat white, prosím.' },
+    { id: 'millennial', title: 'Avokádový mileniál', emoji: '🥑', base: .03, re: /avok|kombuch|hummus|matcha|ovesný nápoj|mandlový|tofu|tempeh|quinoa|chia|kimchi|sourdough|kváskov/i, text: 'Tvůj nákup vypadá jako brunch v Karlíně. Oat flat white, prosím.' },
     { id: 'parent', title: 'Rodič v survival módu', emoji: '👶', base: .02, re: /plen|dětsk|kapsičk(?!a pro|y pro)|příkrm|kojenec|vlhčen|sunar|hami|nutrilon/i, text: 'Pleny, kapsičky, opakovat. Rohlík ti ušetřil hodiny se štěkajícím kočárkem ve frontě.' },
     { id: 'pet', title: 'Majordomus mazlíčka', emoji: '🐾', base: .015, re: /granul|pro psy|pro kočky|kočičí|psí|stelivo|pamlsk|mazlíč/i, text: 'Polovina nákupu není pro tebe. A je ti to úplně jedno.' },
     { id: 'beer', title: 'Pivní sommelier', emoji: '🍺', base: .03, re: /pivo|ležák|ipa|výčepní|pilsner|radler/i, text: 'Kurýr nosí basy a ty víš přesně, které je nejlíp vychlazené.' },
@@ -38,13 +38,13 @@
     { id: 'coffee', title: 'Kofeinový závislák', emoji: '☕', base: .02, re: /káv|espresso|kapsle|cold brew|energetick|red bull|monster/i, text: 'Bez kafe nefunguješ a Rohlík to ví.' },
     { id: 'sweet', title: 'Mlsná duše', emoji: '🍫', base: .06, re: /čokol|bonbon|medvíd|sušenk|oplatk|tatrank|zmrzl|dort|koláč|donut|chips|brambůrk/i, text: 'Život je krátký, tak proč si ho neosladit? Respekt.' },
     { id: 'trad', title: 'Rohlíkový tradicionalista', emoji: '🥖', base: .10, re: /rohlík|šunk|eidam|párk|máslo|chléb|kofola|hořčic|tlačenk|paštik|vlašák|pomazánk/i, text: 'Rohlík, šunka, eidam. Proč měnit něco, co funguje od roku 1989?' },
-    { id: 'veggie', title: 'Zelinářský guru', emoji: '🥦', base: .16, re: /ovoce|zelenin/i, text: 'Tvůj košík by pochválila i babička na trhu. Vitamíny máš na rok dopředu.' },
+    { id: 'veggie', title: 'Zelinářský guru', emoji: '🥦', base: .16, re: /ovoce|zelenin/i, text: 'Tvůj nákup by pochválila i babička na trhu. Vitamíny máš na rok dopředu.' },
     { id: 'frozen', title: 'Mražený pohodář', emoji: '🍕', base: .03, re: /mražen|pizza|hotov[éá] jídl|instantní|polévka v sáčku|nudle/i, text: 'Vaření? Na to je mikrovlnka. Ty máš důležitější věci.' },
     { id: 'chef', title: 'Domácí šéfkuchař', emoji: '👨‍🍳', base: .08, re: /mouk|koření|olivový|droždí|smetana na vaření|mleté|hovězí|vepřov|česnek|cibul|bylink|parmaz/i, text: 'Kupuješ suroviny, ne jídla. Gordon by byl hrdý (a možná trochu naštvaný).' },
     { id: 'stock', title: 'Zásobovací mistr', emoji: '📦', base: .08, re: /drogerie|domácnost|toaletní|prací|myčk|trvanliv|konzerv/i, text: 'Kdyby přišla apokalypsa, jsi připraven(a). Spíž plná.' },
     { id: 'fridge', title: 'Strážce lednice', emoji: '🧀', base: .22, re: /mléčné|chlazen|sýr|jogurt|mléko/i, text: 'Tvoje lednice je vždycky plná. Sýr, jogurt, mléko: jistota.' },
   ];
-  const FALLBACK_PERSONA = { id: 'all', title: 'Všestranný gurmán', emoji: '🛒', text: 'Od rohlíků po drogerii, bereš všechno. Vyvážený košík jak z učebnice.' };
+  const FALLBACK_PERSONA = { id: 'all', title: 'Všestranný gurmán', emoji: '🛒', text: 'Od rohlíků po drogerii, bereš všechno. Vyvážený nákup jak z učebnice.' };
 
   // "Největší pičovina": one-off buys that don't belong in a grocery basket.
   const WEIRD_RE = /nafukovac|kostým|jednoro|plyš|hračk|dekorac|svíčk|ve tvaru|limitovan|třpyt|glitter|slime|fidget|párty|balónk|konfet|cvrč|hmyz|svítící|figurk|maska|halloween|xxl|mega|gigant|vtipn|pro psa|ozdob|polštář|kšilt|ponožk/i;

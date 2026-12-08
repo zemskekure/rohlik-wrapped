@@ -16,7 +16,7 @@ Gym bro 💪 · Avokádový mileniál 🥑 · Rodič v survival módu 👶 · Ma
 Vinný connoisseur 🍷 · Kofeinový závislák ☕ · Mlsná duše 🍫 · Rohlíkový tradicionalista 🥖 · Zelinářský guru 🥦 ·
 Mražený pohodář 🍕 · Domácí šéfkuchař 👨‍🍳 · Zásobovací mistr 📦 · Strážce lednice 🧀
 
-Každý typ má sadu „signálních“ produktů a typický podíl v běžném košíku. Vyhraje ten, ve kterém tvůj košík nejvíc
+Každý typ má sadu „signálních“ produktů a typický podíl v běžném nákupu. Vyhraje ten, ve kterém tvůj nákup nejvíc
 přestřeluje průměr; top 3 tvoří tvůj mix. Pičovinu roku vybírá Claude z tvého seznamu produktů (s vtipným komentářem).
 
 ## Jak na to (Claude Code / Claude Desktop)
