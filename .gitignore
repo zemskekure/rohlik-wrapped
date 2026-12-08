@@ -1,0 +1,7 @@
+node_modules/
+out/
+# Your real order data stays on your machine:
+data/orders.json
+data/stats.json
+wrapped/data.js
+dist/rohlik-wrapped.html

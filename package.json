@@ -1,0 +1,19 @@
+{
+  "name": "rohlik-wrapped",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tvůj rok na Rohlíku jako Spotify Wrapped. IG stories z tvých objednávek, generované Claudem přes Rohlík MCP.",
+  "type": "module",
+  "scripts": {
+    "mock": "node scripts/generate-mock.mjs && node scripts/prepare.mjs",
+    "prepare-data": "node scripts/prepare.mjs",
+    "bundle": "node scripts/bundle.mjs && node scripts/bundle.mjs --template",
+    "export": "node scripts/export.mjs",
+    "export:video": "node scripts/export.mjs --video",
+    "serve": "npx --yes serve wrapped"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  },
+  "license": "MIT"
+}

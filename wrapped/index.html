@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rohlík Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --forest: #0d3b2e; --lime: #c8f560; --purple: #6c3cf0; --orange: #ff7a1a; --cream: #fff4e0;
+  --pink: #ff5fa2; --blue: #1e4dff; --night: #241047; --yellow: #ffd23f; --ink: #141414;
+  --ease: cubic-bezier(.2, .9, .2, 1.15);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; overflow: hidden; }
+body { display: grid; place-items: center; font-family: 'Bricolage Grotesque', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+#viewport { width: 100vw; height: 100dvh; display: grid; place-items: center; }
+#stage { position: relative; width: 1080px; height: 1920px; flex: none; overflow: hidden; border-radius: 0; transform-origin: center; user-select: none; }
+
+/* progress bars */
+#bars { position: absolute; top: 40px; left: 48px; right: 48px; display: flex; gap: 10px; z-index: 20; }
+#bars i { flex: 1; height: 8px; border-radius: 8px; background: rgba(255,255,255,.35); overflow: hidden; }
+#bars i b { display: block; height: 100%; width: 0; background: #fff; border-radius: 8px; }
+#bars i.done b { width: 100%; }
+#bars i.now b { animation: fill var(--dur, 7s) linear forwards; }
+#bars.paused i.now b { animation-play-state: paused; }
+@keyframes fill { to { width: 100%; } }
+#brand { position: absolute; top: 76px; left: 52px; z-index: 20; font-weight: 700; font-size: 30px; letter-spacing: -.01em; display: flex; align-items: center; gap: 12px; }
+#brand .dot { width: 22px; height: 22px; border-radius: 50%; background: currentColor; }
+#tools { position: absolute; top: 66px; right: 48px; z-index: 30; display: flex; gap: 12px; }
+#tools button { font: 700 26px 'Bricolage Grotesque', sans-serif; padding: 14px 24px; border-radius: 999px; border: 0; cursor: pointer; background: rgba(0,0,0,.25); color: #fff; backdrop-filter: blur(8px); }
+.tap { position: absolute; top: 0; bottom: 0; z-index: 10; }
+.tap.l { left: 0; width: 33%; } .tap.r { right: 0; width: 67%; }
+
+/* slides */
+.slide { position: absolute; inset: 0; padding: 200px 80px 120px; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .35s; }
+.slide.active { opacity: 1; visibility: visible; }
+.k { font-weight: 700; font-size: 52px; line-height: 1.1; letter-spacing: -.02em; }
+.h { font-weight: 800; font-size: 120px; line-height: .92; letter-spacing: -.045em; }
+.mega { font-weight: 800; font-size: 300px; line-height: .85; letter-spacing: -.06em; }
+.p { font-weight: 500; font-size: 46px; line-height: 1.2; letter-spacing: -.01em; }
+.sp { flex: 1; }
+.foot { font-weight: 700; font-size: 28px; opacity: .7; }
+
+/* entrance animations: only run on the active slide */
+.a { opacity: 0; }
+.active .a { animation: up .9s var(--ease) forwards; animation-delay: calc(var(--d, 0) * 1s); }
+.active .a.pop { animation-name: pop; animation-duration: 1s; }
+.active .a.left { animation-name: left; }
+.active .a.zoom { animation-name: zoom; animation-duration: 1.2s; }
+@keyframes up { from { opacity: 0; transform: translateY(80px); } to { opacity: 1; transform: none; } }
+@keyframes left { from { opacity: 0; transform: translateX(-120px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.3) rotate(-25deg); } 60% { opacity: 1; transform: scale(1.12) rotate(6deg); } 100% { opacity: 1; transform: none; } }
+@keyframes zoom { from { opacity: 0; transform: scale(2.4); filter: blur(20px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* decorative shapes */
+.deco { position: absolute; pointer-events: none; z-index: 0; }
+.slide > *:not(.deco) { position: relative; z-index: 1; }
+.spin { animation: spin 18s linear infinite; }
+.float { animation: float 6s ease-in-out infinite; }
+.float.b { animation-duration: 8s; animation-delay: -3s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes float { 50% { transform: translateY(-40px) rotate(8deg); } }
+.burst { clip-path: polygon(50% 0,61% 20%,82% 9%,80% 32%,100% 38%,85% 55%,97% 75%,74% 77%,68% 100%,50% 86%,32% 100%,26% 77%,3% 75%,15% 55%,0 38%,20% 32%,18% 9%,39% 20%); }
+.circle { border-radius: 50%; }
+.pill { border-radius: 999px; }
+.emoji { font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; line-height: 1; }
+
+/* bars charts */
+.hbar { display: grid; grid-template-columns: 120px 1fr; gap: 10px 28px; align-items: center; margin-bottom: 64px; }
+.hbar .lbl { grid-column: 2; font-weight: 700; font-size: 48px; letter-spacing: -.02em; display: flex; justify-content: space-between; }
+.hbar .track { grid-column: 2; height: 60px; border-radius: 44px; background: rgba(13,59,46,.12); overflow: hidden; }
+.hbar .fill { height: 100%; width: 0; border-radius: 44px; transition: width 1.4s var(--ease); }
+.active .hbar .fill { width: var(--w); transition-delay: calc(var(--d, 0) * 1s); }
+.hbar .em { grid-row: 1 / span 2; font-size: 100px; }
+.cols { display: flex; align-items: flex-end; gap: 18px; height: 620px; }
+.cols .c { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 16px; }
+.cols .c i { width: 100%; height: 0; border-radius: 18px 18px 6px 6px; background: currentColor; opacity: .45; transition: height 1.2s var(--ease); transition-delay: calc(var(--d, 0) * 1s); }
+.cols .c.top i { opacity: 1; }
+.active .cols .c i { height: var(--h); }
+.cols .c span { font-weight: 700; font-size: 30px; }
+
+.list .row { display: flex; align-items: center; gap: 40px; padding: 44px 0; border-bottom: 3px solid rgba(255,255,255,.14); }
+.list .n { font-weight: 800; font-size: 120px; width: 100px; letter-spacing: -.05em; color: var(--lime); }
+.list .em { font-size: 120px; }
+.list .nm { font-weight: 700; font-size: 58px; line-height: 1.05; letter-spacing: -.02em; }
+.list .q { font-weight: 500; font-size: 38px; opacity: .65; margin-top: 6px; }
+
+.card { border-radius: 48px; padding: 56px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.stat .v { font-weight: 800; font-size: 92px; letter-spacing: -.05em; line-height: 1; }
+.stat .l { font-weight: 700; font-size: 30px; opacity: .7; margin-top: 8px; }
+
+/* static mode (for PNG export): final state, no motion */
+.static *, .static *::before, .static *::after { animation: none !important; transition: none !important; }
+.static .a { opacity: 1; }
+.static .active .hbar .fill { width: var(--w); }
+.static .active .cols .c i { height: var(--h); }
+.static #tools, .static .tap { display: none; }
+.static #bars i.now b { width: 100%; }
+#empty { color: #fff; font: 500 32px system-ui; padding: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage"></div></div>
+
+<script src="stats.js"></script>
+<script src="data.js"></script>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const STATIC = params.has('static');
+  const raw = window.WRAPPED_DATA;
+  const stage = document.getElementById('stage');
+  if (!raw || !window.computeWrapped) {
+    stage.outerHTML = '<div id="empty">Chybí data. Spusť <code>npm run mock</code> nebo nech Clauda stáhnout tvoje objednávky (viz README).</div>';
+    return;
+  }
+  const S = window.computeWrapped(raw);
+  const gender = raw.user && raw.user.gender;
+  const g = (m, f) => gender === 'f' ? f : gender === 'm' ? m : m + '(' + f.slice(m.length) + ')';
+  const nf = new Intl.NumberFormat('cs-CZ');
+  const fmt = (n) => nf.format(Math.round(n));
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cleanName = (s) => esc(s.replace(/\s+\d+([,.]\d+)?\s*(g|kg|ml|l|ks)\b.*$/i, ''));
+  const count = (to, suffix = '') => `<span class="count" data-to="${to}">${STATIC ? fmt(to) : '0'}</span>${suffix}`;
+  const dateCz = (iso) => new Date(iso).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', timeZone: 'Europe/Prague' });
+  const T = S.totals;
+  const daysPerOrder = T.orders ? Math.max(1, Math.round(365 / T.orders)) : 0;
+
+  // Each slide: { bg, fg, dur, html }
+  const slides = [];
+  const add = (bg, fg, html, dur = 7) => slides.push({ bg, fg, html, dur });
+  const deco = (cls, style, inner = '') => `<div class="deco ${cls}" style="${style}">${inner}</div>`;
+
+  // 1. Intro
+  add('var(--forest)', 'var(--lime)', `
+    ${deco('burst spin', 'width:620px;height:620px;background:var(--lime);right:-180px;top:260px;opacity:.95')}
+    ${deco('circle float', 'width:300px;height:300px;background:var(--pink);right:-90px;bottom:-60px')}
+    ${deco('emoji float b', 'font-size:200px;left:90px;top:330px;transform:rotate(-20deg)', '🥖')}
+    <div class="k a" style="--d:.1">${S.name ? 'Ahoj ' + esc(S.name) + ' 👋' : 'Ahoj 👋'}</div>
+    <div class="sp"></div>
+    <div class="h a" style="--d:.35;font-size:170px">Tvůj rok<br>v košíku</div>
+    <div class="mega a zoom" style="--d:.7;font-size:380px;-webkit-text-stroke:6px var(--lime);color:transparent">${S.year}</div>
+    <div class="p a" style="--d:1.1;color:var(--cream);margin-top:40px">Ťukni a podívej se, co všechno jsi letos naložil${gender === 'f' ? 'a' : gender === 'm' ? '' : '(a)'} do košíku.</div>
+  `, 5);
+
+  // 2. Orders
+  add('var(--purple)', '#fff', `
+    ${deco('circle float', 'width:520px;height:520px;background:var(--lime);right:-200px;top:-120px;opacity:.9')}
+    ${deco('pill float b', 'width:700px;height:180px;background:var(--pink);left:-220px;bottom:220px;transform:rotate(-18deg)')}
+    <div class="k a" style="--d:.1">Letos ti k${' '}domu přijelo</div>
+    ${deco('emoji float', 'font-size:260px;right:90px;top:820px', '🚚')}
+    <div class="mega a pop" style="--d:.4;color:var(--lime);margin-top:60px;font-size:460px">${count(T.orders)}<span style="font-size:.5em">×</span></div>
+    <div class="h a" style="--d:.7;font-size:150px">nákupů</div>
+    <div class="sp"></div>
+    <div class="p a" style="--d:1.2">To je zhruba jeden nákup každých <b>${daysPerOrder}&nbsp;dní</b>.</div>
+    <div class="p a" style="--d:1.6;margin-top:24px">A${' '}cca <b style="color:var(--lime)">${fmt(T.hoursSaved)}&nbsp;hodin</b>, které jsi nemusel${gender === 'f' ? 'a' : gender === 'm' ? '' : '(a)'} strávit ve frontě u pokladny. 🛒💨</div>
+  `);
+
+  // 3. Spend
+  add('var(--orange)', 'var(--ink)', `
+    ${deco('burst spin', 'width:460px;height:460px;background:var(--cream);left:-140px;top:280px;opacity:.9')}
+    ${deco('emoji float', 'font-size:170px;right:90px;top:300px', '💸')}
+    <div class="sp" style="flex:.6"></div>
+    <div class="k a" style="--d:.1">Do košíku jsi celkem poslal${gender === 'f' ? 'a' : gender === 'm' ? '' : '(a)'}</div>
+    <div class="mega a pop" style="--d:.4;font-size:${T.spent >= 100000 ? 190 : 220}px;margin:30px 0 10px">${count(T.spent)}</div>
+    <div class="h a" style="--d:.6">korun</div>
+    <div class="sp"></div>
+    <div class="grid2">
+      <div class="card a" style="--d:1;background:var(--ink);color:var(--cream)"><div class="stat"><div class="v">${fmt(T.avgOrder)}&nbsp;Kč</div><div class="l">průměrný nákup</div></div></div>
+      ${S.biggestOrder ? `<div class="card a" style="--d:1.25;background:var(--cream)"><div class="stat"><div class="v">${fmt(S.biggestOrder.total)}&nbsp;Kč</div><div class="l">rekord · ${dateCz(S.biggestOrder.date)}</div></div></div>` : ''}
+    </div>
+  `);
+
+  // 4. Product of the year
+  const top = S.topProducts[0];
+  if (top) add('var(--lime)', 'var(--forest)', `
+    ${deco('burst spin', 'width:1000px;height:1000px;background:#fff;left:40px;top:430px;opacity:.55')}
+    <div class="k a" style="--d:.1">Tvůj produkt roku</div>
+    <div class="sp"></div>
+    <div class="emoji a pop" style="--d:.5;font-size:420px;text-align:center">${top.emoji}</div>
+    <div class="sp"></div>
+    <div class="h a" style="--d:1;font-size:${cleanName(top.name).length > 14 ? 110 : 140}px">${cleanName(top.name)}</div>
+    <div class="p a" style="--d:1.3;margin-top:30px"><b>${fmt(top.quantity)}&nbsp;ks</b> ve <b>${fmt(top.orders)}</b> nákupech. Věrnost, kterou by ti záviděl každý pes. 🐶</div>
+  `);
+
+  // 5. Top 5
+  if (S.topProducts.length > 1) add('var(--ink)', '#fff', `
+    <div class="h a" style="--d:.1;font-size:140px;margin-bottom:40px">Tvoje<br><span style="color:var(--lime)">top ${S.topProducts.length}</span> 🔥</div>
+    <div class="list">
+      ${S.topProducts.map((p, i) => `<div class="row a left" style="--d:${.4 + i * .25}">
+        <div class="n">${i + 1}</div><div class="em emoji">${p.emoji}</div>
+        <div><div class="nm">${cleanName(p.name)}</div><div class="q">${fmt(p.quantity)} ks · ${fmt(p.spent)} Kč</div></div></div>`).join('')}
+    </div>
+  `);
+
+  // 6. Fun fact
+  const ff = S.funFacts[0];
+  if (ff) add('var(--pink)', 'var(--ink)', `
+    ${deco('circle float', 'width:380px;height:380px;background:var(--yellow);right:-100px;top:240px')}
+    ${deco('emoji float b', 'font-size:340px;right:60px;bottom:140px;transform:rotate(-20deg)', ff.emoji)}
+    <div class="k a" style="--d:.1">Malá matika 🤓</div>
+    <div class="sp" style="flex:.5"></div>
+    <div class="mega a pop" style="--d:.4;font-size:400px">${count(ff.value)}</div>
+    <div class="h a" style="--d:.7;font-size:140px">${esc(ff.unit)}</div>
+    <div class="p a" style="--d:1.2;margin-top:50px;font-size:54px;font-weight:700">${esc(ff.text)}</div>
+    <div class="sp"></div>
+  `);
+
+  // 7. Categories
+  const barColors = ['var(--forest)', 'var(--orange)', 'var(--purple)', 'var(--pink)', 'var(--blue)'];
+  const maxShare = Math.max(...S.topCategories.map(c => c.share), 1);
+  if (S.topCategories.length) add('var(--cream)', 'var(--forest)', `
+    ${deco('burst spin', 'width:360px;height:360px;background:var(--lime);right:-80px;top:140px')}
+    <div class="h a" style="--d:.1;font-size:140px;margin-bottom:90px">Na co<br>padly koruny</div>
+    ${S.topCategories.map((c, i) => `<div class="hbar a" style="--d:${.4 + i * .2}">
+      <div class="em emoji">${c.emoji}</div>
+      <div class="lbl"><span>${esc(c.name)}</span><span>${c.share}&nbsp;%</span></div>
+      <div class="track"><div class="fill" style="--w:${(c.share / maxShare) * 100}%;--d:${.6 + i * .2};background:${barColors[i]}"></div></div>
+    </div>`).join('')}
+    <div class="sp"></div>
+    <div class="p a" style="--d:1.6;font-weight:700">Za ${esc(S.topCategories[0].name.toLowerCase())} jsi dal${gender === 'f' ? 'a' : gender === 'm' ? '' : '(a)'} ${fmt(S.topCategories[0].spent)}&nbsp;Kč. ${S.topCategories[0].emoji}</div>
+  `);
+
+  // 8. Months
+  const maxM = Math.max(...S.months.counts, 1);
+  const MS = ['L', 'Ú', 'B', 'D', 'K', 'Č', 'Č', 'S', 'Z', 'Ř', 'L', 'P'];
+  add('var(--blue)', '#fff', `
+    ${deco('circle float', 'width:260px;height:260px;background:var(--orange);right:80px;top:230px')}
+    <div class="k a" style="--d:.1">Nejvíc nakupovací měsíc?</div>
+    <div class="h a" style="--d:.35;color:var(--lime);font-size:150px;margin-top:24px">${esc(S.months.topName)}</div>
+    <div class="p a" style="--d:.6;margin-top:24px">${esc(S.months.topIn.charAt(0).toUpperCase() + S.months.topIn.slice(1))} přijel kurýr <b>${S.months.counts[S.months.top]}×</b>.</div>
+    <div class="sp"></div>
+    <div class="cols a" style="--d:.8;color:var(--lime)">
+      ${S.months.counts.map((c, i) => `<div class="c ${i === S.months.top ? 'top' : ''}"><i style="--h:${Math.max(3, (c / maxM) * 100)}%;--d:${.9 + i * .06}"></i><span style="color:#fff">${MS[i]}</span></div>`).join('')}
+    </div>
+  `);
+
+  // 9. Time of day / weekday
+  const maxH = Math.max(...S.hours.counts.slice(6, 24), 1);
+  add('var(--night)', '#fff', `
+    ${deco('emoji float', 'font-size:220px;right:80px;top:240px', S.timeType.emoji)}
+    <div class="k a" style="--d:.1">Tvůj nákupní rytmus</div>
+    <div class="sp" style="flex:.4"></div>
+    <div class="p a" style="--d:.3">Nejčastěji jsi nakupoval${gender === 'f' ? 'a' : gender === 'm' ? '' : '(a)'}</div>
+    <div class="h a" style="--d:.5;color:var(--pink);font-size:150px">${esc(S.days.topOn)}</div>
+    <div class="p a" style="--d:.8;margin-top:20px">s doručením kolem <b>${S.hours.top}:00</b>.</div>
+    <div class="sp"></div>
+    <div class="card a" style="--d:1.1;background:rgba(255,255,255,.08)">
+      <div class="k" style="color:var(--yellow)">Jsi ${esc(S.timeType.title)}</div>
+      <div class="p" style="margin-top:12px;opacity:.85">${esc(S.timeType.text)}</div>
+      <div class="cols" style="height:200px;gap:8px;margin-top:36px;color:var(--pink)">
+        ${S.hours.counts.slice(6, 24).map((c, i) => `<div class="c ${i + 6 === S.hours.top ? 'top' : ''}"><i style="--h:${Math.max(4, (c / maxH) * 100)}%;--d:${1.3 + i * .04}"></i></div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:26px;opacity:.6;margin-top:12px"><span>6:00</span><span>15:00</span><span>23:00</span></div>
+    </div>
+  `);
+
+  // 10. Streak + discoveries
+  add('var(--yellow)', 'var(--ink)', `
+    ${deco('pill float', 'width:640px;height:200px;background:var(--orange);right:-260px;top:420px;transform:rotate(24deg)')}
+    <div class="k a" style="--d:.1">Věrnost level 💛</div>
+    <div class="sp" style="flex:.3"></div>
+    <div class="mega a pop" style="--d:.35">${count(S.streakWeeks)}</div>
+    <div class="h a" style="--d:.6;font-size:100px">týdnů v řadě<br>s nákupem</div>
+    <div class="sp"></div>
+    <div class="card a" style="--d:1;background:var(--ink);color:#fff">
+      <div class="stat"><div class="v" style="color:var(--yellow)">${count(T.distinctProducts)} různých produktů</div>
+      <div class="l" style="font-size:36px;opacity:.85;margin-top:16px">a${' '}dohromady <b>${fmt(T.items)}&nbsp;kousků</b> v${' '}košíku.</div></div>
+    </div>
+  `);
+
+  // 11. Persona
+  add('var(--forest)', '#fff', `
+    ${deco('burst spin', 'width:900px;height:900px;background:var(--lime);left:90px;top:420px;opacity:.95')}
+    <div class="k a" style="--d:.1;color:var(--lime)">Tvůj nákupní typ je…</div>
+    <div class="sp"></div>
+    <div class="emoji a pop" style="--d:.6;font-size:380px;text-align:center">${S.persona.emoji}</div>
+    <div class="sp"></div>
+    <div class="h a zoom" style="--d:1.1;color:var(--lime);font-size:140px">${esc(S.persona.title)}</div>
+    <div class="p a" style="--d:1.5;margin-top:30px">${esc(S.persona.text)}</div>
+  `, 8);
+
+  // 12. Summary (the one to share)
+  add('var(--lime)', 'var(--forest)', `
+    <div class="h a" style="--d:.1;font-size:100px">Můj Rohlík<br>Wrapped ${S.year}</div>
+    <div class="card a" style="--d:.4;background:var(--forest);color:#fff;margin-top:50px;flex:1;display:flex;flex-direction:column;gap:40px">
+      <div style="display:flex;align-items:center;gap:30px">
+        <div class="emoji" style="font-size:150px">${S.persona.emoji}</div>
+        <div><div class="l" style="font-weight:700;font-size:30px;opacity:.7">Typ</div><div class="k" style="font-size:64px;color:var(--lime)">${esc(S.persona.title)}</div></div>
+      </div>
+      <div class="grid2">
+        <div class="stat"><div class="v">${fmt(T.orders)}×</div><div class="l">nákupů</div></div>
+        <div class="stat"><div class="v">${fmt(T.spent)}</div><div class="l">korun</div></div>
+        <div class="stat"><div class="v">${fmt(T.items)}</div><div class="l">kousků</div></div>
+        <div class="stat"><div class="v">${S.streakWeeks} týd.</div><div class="l">nejdelší série</div></div>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:30px;opacity:.7;margin-bottom:16px">Top produkty</div>
+        ${S.topProducts.slice(0, 3).map((p, i) => `<div style="display:flex;gap:20px;align-items:center;font-weight:700;font-size:44px;margin:10px 0"><span style="color:var(--lime);width:40px">${i + 1}</span><span class="emoji">${p.emoji}</span><span>${cleanName(p.name)}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="foot a" style="--d:.8;margin-top:36px;text-align:center">Neoficiální fan projekt · vygenerováno s Claudem</div>
+  `, 10);
+
+  // ---- render ----
+  stage.innerHTML = `<div id="bars">${slides.map(() => '<i><b></b></i>').join('')}</div>
+    <div id="brand"><span class="dot"></span>Rohlík Wrapped</div>
+    <div id="tools"><button id="dl" title="Stáhnout tento slide jako PNG">⬇ PNG</button><button id="dlall" title="Stáhnout všechny">⬇ Vše</button></div>
+    ${slides.map((s, i) => `<section class="slide" data-i="${i}" style="background:${s.bg};color:${s.fg}">${s.html}</section>`).join('')}
+    <div class="tap l"></div><div class="tap r"></div>`;
+  if (STATIC) document.body.classList.add('static');
+
+  const els = [...stage.querySelectorAll('.slide')];
+  const bars = [...stage.querySelectorAll('#bars i')];
+  const brand = stage.querySelector('#brand');
+  let cur = -1, timer = null, paused = false, startedAt = 0, remaining = 0;
+
+  function countUp(root) {
+    root.querySelectorAll('.count').forEach(el => {
+      const to = +el.dataset.to, t0 = performance.now(), dur = 1600;
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = fmt(to * (1 - Math.pow(2, -10 * k))); if (k < 1) requestAnimationFrame(step); else el.textContent = fmt(to); };
+      el.textContent = '0'; setTimeout(() => requestAnimationFrame(step), 350);
+    });
+  }
+  function go(i) {
+    if (i < 0) i = 0;
+    if (i >= slides.length) { if (!STATIC) { schedule(0); } return; }
+    if (cur >= 0) els[cur].classList.remove('active');
+    // restart CSS animations
+    void els[i].offsetWidth;
+    els[i].classList.add('active'); cur = i;
+    brand.style.color = slides[i].fg;
+    bars.forEach((b, j) => { b.className = j < i ? 'done' : j === i ? 'now' : ''; });
+    bars[i].style.setProperty('--dur', slides[i].dur + 's');
+    const fresh = bars[i].firstElementChild.cloneNode(); bars[i].replaceChild(fresh, bars[i].firstElementChild);
+    if (!STATIC) { countUp(els[i]); schedule(slides[i].dur * 1000); }
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  function schedule(ms) { clearTimeout(timer); remaining = ms; startedAt = Date.now(); if (!paused) timer = setTimeout(() => go(cur + 1), ms); }
+  function setPaused(p) {
+    if (p === paused) return; paused = p; stage.querySelector('#bars').classList.toggle('paused', p);
+    if (p) { clearTimeout(timer); remaining -= Date.now() - startedAt; } else schedule(Math.max(300, remaining));
+  }
+
+  // input
+  let downAt = 0;
+  stage.addEventListener('pointerdown', (e) => { if (e.target.closest('#tools')) return; downAt = Date.now(); setPaused(true); });
+  stage.addEventListener('pointerup', (e) => {
+    if (e.target.closest('#tools')) return;
+    const held = Date.now() - downAt > 250; setPaused(false);
+    if (!held) go(cur + (e.target.classList.contains('l') ? -1 : 1));
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') go(cur + 1);
+    if (e.key === 'ArrowLeft') go(cur - 1);
+    if (e.key === 'p') setPaused(!paused);
+  });
+
+  // fit 1080x1920 into the window
+  function fit() { const s = Math.min(innerWidth / 1080, innerHeight / 1920); stage.style.transform = `scale(${s})`; stage.parentElement.style.height = innerHeight + 'px'; }
+  addEventListener('resize', fit); fit();
+
+  // PNG export in the browser (lazy-loads html-to-image)
+  async function lib() {
+    if (window.htmlToImage) return window.htmlToImage;
+    for (const src of ['https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js', 'https://unpkg.com/html-to-image@1.11.11/dist/html-to-image.js']) {
+      try { await new Promise((ok, err) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = err; document.head.appendChild(s); }); return window.htmlToImage; } catch {}
+    }
+    throw new Error('Nepodařilo se načíst html-to-image. Použij `npm run export`.');
+  }
+  async function snap(i) {
+    const h = await lib(); const was = cur; setPaused(true);
+    document.body.classList.add('static'); go(i);
+    els[i].querySelectorAll('.count').forEach(el => el.textContent = fmt(+el.dataset.to));
+    stage.style.transform = 'none';
+    try {
+      const url = await h.toPng(stage, { width: 1080, height: 1920, pixelRatio: 1, cacheBust: true, filter: (n) => !(n.id === 'tools' || (n.classList && n.classList.contains('tap'))) });
+      const a = document.createElement('a'); a.href = url; a.download = `rohlik-wrapped-${S.year}-${String(i + 1).padStart(2, '0')}.png`; a.click();
+    } finally { fit(); if (!STATIC) document.body.classList.remove('static'); if (i !== was) go(was); setPaused(false); }
+  }
+  stage.querySelector('#dl').onclick = (e) => { e.stopPropagation(); snap(cur).catch(err => alert(err.message)); };
+  stage.querySelector('#dlall').onclick = async (e) => { e.stopPropagation(); try { for (let i = 0; i < slides.length; i++) await snap(i); } catch (err) { alert(err.message); } };
+
+  const start = Math.min(slides.length, Math.max(1, parseInt(params.get('slide') || location.hash.slice(1) || '1', 10))) - 1;
+  go(start);
+  window.__WRAPPED__ = { count: slides.length, go, stats: S };
+})();
+</script>
+</body>
+</html>
